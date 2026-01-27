@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Connexion - Clinique Médicale</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+
+<body class="login-page">
+  <div class="login-container">
+    <div class="login-card">
+      <div class="login-header">
+        <div class="logo">🏥</div>
+        <h1>Clinique Médicale</h1>
+        <p>Connectez-vous à votre espace</p>
+      </div>
+
+      <div id="alert" class="alert" style="display: none;"></div>
+
+      <form id="loginForm" class="login-form">
+        <div class="form-group">
+          <label for="username"><i>👤</i> Nom d'utilisateur</label>
+          <input
+            type="text"
+            id="username"
+            name="username"
+            placeholder="Entrez votre nom d'utilisateur"
+            required
+            autocomplete="username"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="password"><i>🔒</i> Mot de passe</label>
+          <input
+            type="password"
+            id="password"
+            name="password"
+            placeholder="Entrez votre mot de passe"
+            required
+            autocomplete="current-password"
+          />
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block" id="loginBtn">
+          <span class="btn-text">Se connecter</span>
+          <span class="btn-loader" style="display: none;">⏳</span>
+        </button>
+      </form>
+
+      <div class="login-footer">
+        <p>Nouveau patient ? <a href="register.html">Créer un compte</a></p>
+
+        <div class="test-accounts">
+          <h4>Comptes de test :</h4>
+          <div class="test-account-grid">
+            <button type="button" class="test-account-btn" id="btnAdmin">
+              👨‍💼 Admin
+            </button>
+            <button type="button" class="test-account-btn" id="btnDoctor">
+              👨‍⚕️ Médecin
+            </button>
+            <button type="button" class="test-account-btn" id="btnReception">
+              📋 Réception
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ✅ app.js يحتوي fetchAPI و API_BASE_URL -->
+  <script src="js/app.js"></script>
+
+  <script>
+    // ======================
+    // Helpers UI (local)
+    // ======================
+    function showAlertInline(message, type = "info") {
+      const alertEl = document.getElementById("alert");
+      alertEl.textContent = message;
+      alertEl.className = `alert alert-${type}`;
+      alertEl.style.display = "block";
+      setTimeout(() => (alertEl.style.display = "none"), 5000);
+    }
+
+    function setLoading(isLoading) {
+      const loginBtn = document.getElementById("loginBtn");
+      const btnText = loginBtn.querySelector(".btn-text");
+      const btnLoader = loginBtn.querySelector(".btn-loader");
+
+      loginBtn.disabled = isLoading;
+      btnText.style.display = isLoading ? "none" : "inline";
+      btnLoader.style.display = isLoading ? "inline" : "none";
+    }
+
+    function fillLogin(username, password) {
+      document.getElementById("username").value = username;
+      document.getElementById("password").value = password;
+    }
+
+    function redirectByRole(role) {
+      switch (role) {
+        case "ADMINISTRATOR":
+          window.location.href = "admin/dashboard.html";
+          break;
+        case "DOCTOR":
+          window.location.href = "doctor/dashboard.html";
+          break;
+        case "RECEPTIONIST":
+          window.location.href = "receptionist/dashboard.html";
+          break;
+        case "PATIENT":
+          window.location.href = "patient/dashboard.html";
+          break;
+        default:
+          window.location.href = "index.html";
+      }
+    }
+
+    // ======================
+    // Test accounts buttons
+    // ======================
+    document.getElementById("btnAdmin").addEventListener("click", () => {
+      fillLogin("admin", "admin");
+    });
+    document.getElementById("btnDoctor").addEventListener("click", () => {
+      fillLogin("dr.mohamed", "doctor123");
+    });
+    document.getElementById("btnReception").addEventListener("click", () => {
+      fillLogin("reception", "reception123");
+    });
+
+    // ======================
+    // Submit login
+    // ======================
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const username = document.getElementById("username").value.trim();
+      const password = document.getElementById("password").value;
+
+      if (!username || !password) {
+        showAlertInline("Veuillez remplir tous les champs.", "error");
+        return;
+      }
+
+      setLoading(true);
+
+      try {
+        // ✅ نستعمل fetchAPI من app.js (أفضل من fetch يدوي)
+        const data = await fetchAPI("/auth/login", "POST", { username, password });
+
+        // نتوقع: { success, token, userId, role, fullName, message }
+        if (data && data.success) {
+          localStorage.setItem("authToken", data.token);
+          localStorage.setItem("userId", data.userId);
+          localStorage.setItem("userRole", data.role);
+          localStorage.setItem("userFullName", data.fullName || "");
+
+          showAlertInline("Connexion réussie ! Redirection...", "success");
+
+          setTimeout(() => redirectByRole(data.role), 700);
+        } else {
+          showAlertInline(data?.message || "Nom d'utilisateur ou mot de passe incorrect", "error");
+        }
+      } catch (err) {
+        console.error("Login error:", err);
+        showAlertInline(err.message || "Erreur de connexion au serveur", "error");
+      } finally {
+        setLoading(false);
+      }
+    });
+  </script>
+</body>
+</html>

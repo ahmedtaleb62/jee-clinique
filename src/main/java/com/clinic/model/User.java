@@ -1,6 +1,7 @@
 package com.clinic.model;
 
 import com.clinic.model.enums.UserRole;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -17,7 +18,11 @@ public abstract class User implements Serializable {
     protected String phoneNumber;
     protected UserRole role;
     protected boolean active;
+    
+    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
     protected LocalDateTime createdAt;
+    
+    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
     protected LocalDateTime lastLogin;
     
     public User() {

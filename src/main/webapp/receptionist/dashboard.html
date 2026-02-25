@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Espace Réception</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body class="dashboard-page">
+    <nav class="navbar">
+        <div class="navbar-brand">
+            <span class="logo">🏥</span>
+            <span>Clinique Médicale - Réception</span>
+        </div>
+        <div class="navbar-user">
+            <span id="userName">Chargement...</span>
+            <button class="btn btn-sm btn-secondary" onclick="logout()">Déconnexion</button>
+        </div>
+    </nav>
+    
+    <div class="dashboard-container">
+        <aside class="sidebar">
+            <ul class="sidebar-menu">
+                <li class="active" onclick="showSection('overview')">
+                    📊 Vue d'ensemble
+                </li>
+                <li onclick="showSection('patients')">
+                    👥 Patients
+                </li>
+                <li onclick="showSection('appointments')">
+                    📅 Rendez-vous
+                </li>
+                <li onclick="showSection('payments')">
+                    💰 Paiements
+                </li>
+                <li onclick="showSection('doctors')">
+                    👨‍⚕️ Médecins
+                </li>
+            </ul>
+        </aside>
+        
+        <main class="content">
+            <!-- Section Vue d'ensemble -->
+            <section id="overview" class="content-section active">
+                <h1>Tableau de bord - Réception</h1>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">📅</div>
+                        <div class="stat-info">
+                            <h3 id="todayAppointments">0</h3>
+                            <p>RDV aujourd'hui</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">👥</div>
+                        <div class="stat-info">
+                            <h3 id="totalPatients">0</h3>
+                            <p>Patients totaux</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">💰</div>
+                        <div class="stat-info">
+                            <h3 id="todayRevenue">0 MRU</h3>
+                            <p>Revenus du jour</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Section Patients -->
+            <section id="patients" class="content-section">
+                <h1>Gestion des patients</h1>
+                
+                <button class="btn btn-primary mb-3" onclick="showNewPatientForm()">
+                    ➕ Nouveau patient
+                </button>
+                
+                <div class="section-card">
+                    <input type="text" id="patientSearch" 
+                           placeholder="Rechercher un patient (nom, prénom, N° SS)..." 
+                           class="form-control" onkeyup="debounceSearch(this.value)">
+                </div>
+                
+                <div id="patientsList" class="data-table-container">
+                    <p class="text-muted">Utilisez la recherche ci-dessus</p>
+                </div>
+                
+                <!-- Modal nouveau patient -->
+                <div id="newPatientModal" class="modal" style="display: none;">
+                    <div class="modal-content">
+                        <span class="close" onclick="closeModal('newPatientModal')">&times;</span>
+                        <h2>Nouveau patient</h2>
+                        <form id="newPatientForm">
+                            <!-- Même formulaire que register.html mais simplifié -->
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Username *</label>
+                                    <input type="text" name="username" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Mot de passe *</label>
+                                    <input type="password" name="password" required>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Prénom *</label>
+                                    <input type="text" name="firstName" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Nom *</label>
+                                    <input type="text" name="lastName" required>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Date naissance *</label>
+                                    <input type="date" name="dateOfBirth" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Sexe *</label>
+                                    <select name="gender" required>
+                                        <option value="MALE">Masculin</option>
+                                        <option value="FEMALE">Féminin</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Email *</label>
+                                    <input type="email" name="email" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Téléphone *</label>
+                                    <input type="tel" name="phoneNumber" required>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Adresse *</label>
+                                <input type="text" name="address" required>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>N° Sécurité Sociale *</label>
+                                    <input type="text" name="socialSecurityNumber" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Groupe sanguin</label>
+                                    <select name="bloodType">
+                                        <option value="">-</option>
+                                        <option value="A+">A+</option>
+                                        <option value="O+">O+</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Créer</button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Section Rendez-vous -->
+            <section id="appointments" class="content-section">
+                <h1>Gestion des rendez-vous</h1>
+                
+                <button class="btn btn-primary mb-3" onclick="showNewAppointmentForm()">
+                    ➕ Nouveau rendez-vous
+                </button>
+                
+                <div id="appointmentsList"></div>
+                
+                <!-- Modal nouveau RDV -->
+                <div id="newAppointmentModal" class="modal" style="display: none;">
+                    <div class="modal-content">
+                        <span class="close" onclick="closeModal('newAppointmentModal')">&times;</span>
+                        <h2>Nouveau rendez-vous</h2>
+                        <form id="newAppointmentForm">
+                            <div class="form-group">
+                                <label>Patient *</label>
+                                <input type="text" id="aptPatientSearch" 
+                                       placeholder="Rechercher patient..." 
+                                       onkeyup="searchPatientsForAppointment(this.value)">
+                                <select id="aptPatientSelect" required>
+                                    <option value="">Sélectionner</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Spécialité *</label>
+                                <select id="aptSpecialty" required onchange="loadDoctorsBySpecialty(this.value)">
+                                    <option value="">Sélectionner</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Médecin *</label>
+                                <select id="aptDoctor" required>
+                                    <option value="">Sélectionner d'abord une spécialité</option>
+                                </select>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Date *</label>
+                                    <input type="date" id="aptDate" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Heure *</label>
+                                    <input type="time" id="aptTime" required>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Type *</label>
+                                <select id="aptType" required>
+                                    <option value="FIRST_CONSULTATION">Première consultation</option>
+                                    <option value="FOLLOW_UP">Suivi</option>
+                                    <option value="EMERGENCY">Urgence</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Motif *</label>
+                                <textarea id="aptReason" required></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Créer</button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Section Paiements -->
+            <section id="payments" class="content-section">
+                <h1>Gestion des paiements</h1>
+                
+                <button class="btn btn-primary mb-3" onclick="showNewPaymentForm()">
+                    ➕ Enregistrer paiement
+                </button>
+                
+                <div id="paymentsList"></div>
+                
+                <!-- Modal paiement -->
+                <div id="newPaymentModal" class="modal" style="display: none;">
+                    <div class="modal-content">
+                        <span class="close" onclick="closeModal('newPaymentModal')">&times;</span>
+                        <h2>Enregistrer un paiement</h2>
+                        <form id="newPaymentForm">
+                            <div class="form-group">
+                                <label>Rendez-vous *</label>
+                                <select id="payAppointment" required>
+                                    <option value="">Sélectionner</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Montant (MRU) *</label>
+                                <input type="number" id="payAmount" required step="0.01">
+                            </div>
+                            <div class="form-group">
+                                <label>Méthode *</label>
+                                <select id="payMethod" required>
+                                    <option value="Espèces">Espèces</option>
+                                    <option value="Carte bancaire">Carte bancaire</option>
+                                    <option value="Chèque">Chèque</option>
+                                    <option value="Virement">Virement</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Notes</label>
+                                <textarea id="payNotes"></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Enregistrer</button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Section Médecins -->
+            <section id="doctors" class="content-section">
+                <h1>Liste des médecins</h1>
+                <div id="doctorsList"></div>
+            </section>
+        </main>
+    </div>
+    
+    <style>
+        .modal {
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            width: 90%;
+        }
+        .close {
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+    </style>
+    
+    <script src="../js/app.js"></script>
+    <script>
+        checkAuth('RECEPTIONIST');
+        
+        const searchDebounce = debounce(searchPatients, 500);
+        
+        document.addEventListener('DOMContentLoaded', async () => {
+            await loadOverview();
+            await loadSpecialties();
+        });
+        
+        function debounceSearch(value) {
+            searchDebounce(value);
+        }
+        
+        async function loadOverview() {
+            try {
+                const patients = await fetchAPI('/receptionist/patients');
+                document.getElementById('totalPatients').textContent = patients.length;
+            } catch (error) {
+                console.error('Erreur:', error);
+            }
+        }
+        
+        async function searchPatients(searchTerm) {
+            if (!searchTerm || searchTerm.length < 2) {
+                document.getElementById('patientsList').innerHTML = 
+                    '<p class="text-muted">Entrez au moins 2 caractères</p>';
+                return;
+            }
+            
+            try {
+                const patients = await fetchAPI(`/receptionist/patients/search?q=${searchTerm}`);
+                displayPatients(patients);
+            } catch (error) {
+                console.error('Erreur:', error);
+            }
+        }
+        
+        function displayPatients(patients) {
+            const container = document.getElementById('patientsList');
+            
+            if (patients.length === 0) {
+                container.innerHTML = '<p class="text-muted">Aucun patient trouvé</p>';
+                return;
+            }
+            
+            const html = `
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Nom</th>
+                            <th>Date naissance</th>
+                            <th>N° SS</th>
+                            <th>Téléphone</th>
+                            <th>Email</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${patients.map(p => `
+                            <tr>
+                                <td>${p.fullName}</td>
+                                <td>${formatDate(p.dateOfBirth)}</td>
+                                <td>${p.socialSecurityNumber}</td>
+                                <td>${p.phoneNumber}</td>
+                                <td>${p.email}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+            
+            container.innerHTML = html;
+        }
+        
+        async function loadSpecialties() {
+            try {
+                const specialties = await fetchAPI('/receptionist/specialties');
+                const select = document.getElementById('aptSpecialty');
+                
+                specialties.forEach(spec => {
+                    const option = document.createElement('option');
+                    option.value = spec.id;
+                    option.textContent = spec.name;
+                    select.appendChild(option);
+                });
+            } catch (error) {
+                console.error('Erreur:', error);
+            }
+        }
+        
+        async function loadDoctorsBySpecialty(specialtyId) {
+            const select = document.getElementById('aptDoctor');
+            select.innerHTML = '<option value="">Chargement...</option>';
+            
+            try {
+                const doctors = await fetchAPI(`/receptionist/doctors?specialtyId=${specialtyId}`);
+                select.innerHTML = '<option value="">Sélectionner un médecin</option>';
+                
+                doctors.forEach(doc => {
+                    const option = document.createElement('option');
+                    option.value = doc.id;
+                    option.textContent = `Dr. ${doc.fullName}`;
+                    select.appendChild(option);
+                });
+            } catch (error) {
+                console.error('Erreur:', error);
+            }
+        }
+        
+        function showNewPatientForm() {
+            document.getElementById('newPatientModal').style.display = 'flex';
+        }
+        
+        function showNewAppointmentForm() {
+            document.getElementById('newAppointmentModal').style.display = 'flex';
+        }
+        
+        function showNewPaymentForm() {
+            document.getElementById('newPaymentModal').style.display = 'flex';
+        }
+        
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+        
+        // Soumettre nouveau patient
+        document.getElementById('newPatientForm')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData);
+            data.knownAllergies = [];
+            
+            try {
+                await fetchAPI('/receptionist/patients', 'POST', data);
+                alert('Patient créé !');
+                closeModal('newPatientModal');
+                e.target.reset();
+            } catch (error) {
+                alert('Erreur: ' + error.message);
+            }
+        });
+        
+        // Soumettre rendez-vous
+        document.getElementById('newAppointmentForm')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const data = {
+                patientId: document.getElementById('aptPatientSelect').value,
+                doctorId: document.getElementById('aptDoctor').value,
+                appointmentDateTime: `${document.getElementById('aptDate').value}T${document.getElementById('aptTime').value}:00`,
+                reason: document.getElementById('aptReason').value,
+                type: document.getElementById('aptType').value
+            };
+            
+            try {
+                await fetchAPI('/receptionist/appointments', 'POST', data);
+                alert('Rendez-vous créé !');
+                closeModal('newAppointmentModal');
+                e.target.reset();
+            } catch (error) {
+                alert('Erreur: ' + error.message);
+            }
+        });
+    </script>
+</body>
+</html>

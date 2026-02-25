@@ -97,7 +97,7 @@ public class PrescriptionService {
         List<Prescription> allPrescriptions = new ArrayList<>();
         
         // Parcourir toutes les prescriptions pour trouver celles de la consultation
-        for (Prescription prescription : storage.getPrescriptionsByPatient("")) {
+        for (Prescription prescription : storage.getAllPrescriptions()) {
             if (consultationId.equals(prescription.getConsultationId())) {
                 allPrescriptions.add(prescription);
             }

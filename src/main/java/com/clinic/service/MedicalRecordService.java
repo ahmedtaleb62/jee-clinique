@@ -211,7 +211,7 @@ public class MedicalRecordService {
      * Vérifie si une consultation a été documentée pour un rendez-vous
      */
     public boolean isConsultationDocumented(String appointmentId) {
-        Collection<Consultation> consultations = storage.getConsultationsByPatient("");
+        Collection<Consultation> consultations = storage.getAllConsultations();
         
         return consultations.stream()
             .anyMatch(c -> appointmentId.equals(c.getAppointmentId()));

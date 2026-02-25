@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Espace Administrateur</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body class="dashboard-page">
+    <nav class="navbar">
+        <div class="navbar-brand">
+            <span class="logo">🏥</span>
+            <span>Clinique Médicale - Administration</span>
+        </div>
+        <div class="navbar-user">
+            <span id="userName">Administrateur</span>
+            <button class="btn btn-sm btn-secondary" onclick="logout()">Déconnexion</button>
+        </div>
+    </nav>
+    
+    <div class="dashboard-container">
+        <aside class="sidebar">
+            <ul class="sidebar-menu">
+                <li class="active" onclick="showSection('overview')">
+                    📊 Vue d'ensemble
+                </li>
+                <li onclick="showSection('doctors')">
+                    👨‍⚕️ Médecins
+                </li>
+                <li onclick="showSection('specialties')">
+                    🏥 Spécialités
+                </li>
+                <li onclick="showSection('patients')">
+                    👥 Patients
+                </li>
+                <li onclick="showSection('statistics')">
+                    📈 Statistiques
+                </li>
+            </ul>
+        </aside>
+        
+        <main class="content">
+            <!-- Section Vue d'ensemble -->
+            <section id="overview" class="content-section active">
+                <h1>Tableau de bord administrateur</h1>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">👨‍⚕️</div>
+                        <div class="stat-info">
+                            <h3 id="totalDoctors">0</h3>
+                            <p>Médecins</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">👥</div>
+                        <div class="stat-info">
+                            <h3 id="totalPatients">0</h3>
+                            <p>Patients</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">🏥</div>
+                        <div class="stat-info">
+                            <h3 id="totalSpecialties">0</h3>
+                            <p>Spécialités</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">💰</div>
+                        <div class="stat-info">
+                            <h3 id="todayRevenue">0 MRU</h3>
+                            <p>Revenus du jour</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Section Médecins -->
+            <section id="doctors" class="content-section">
+                <h1>Gestion des médecins</h1>
+                
+                <button class="btn btn-primary mb-3" onclick="showAddDoctorForm()">
+                    ➕ Ajouter un médecin
+                </button>
+                
+                <div id="doctorsList" class="data-table-container">
+                    <p>Chargement...</p>
+                </div>
+                
+                <!-- Modal ajout médecin -->
+                <div id="addDoctorModal" class="modal" style="display: none;">
+                    <div class="modal-content">
+                        <span class="close" onclick="closeModal('addDoctorModal')">&times;</span>
+                        <h2>Ajouter un médecin</h2>
+                        <form id="addDoctorForm">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Username *</label>
+                                    <input type="text" name="username" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Mot de passe *</label>
+                                    <input type="password" name="password" required>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Prénom *</label>
+                                    <input type="text" name="firstName" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Nom *</label>
+                                    <input type="text" name="lastName" required>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Email *</label>
+                                    <input type="email" name="email" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Téléphone *</label>
+                                    <input type="tel" name="phoneNumber" required>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Spécialité *</label>
+                                   <select name="specialtyId" id="doctorSpecialty" required>
+                                        <option value="">Sélectionner</option>
+                                   </select>
+
+                                </div>
+                                <div class="form-group">
+                                    <label>N° Ordre *</label>
+                                    <input type="text" name="professionalOrderNumber" required>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Ajouter</button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Section Spécialités -->
+            <section id="specialties" class="content-section">
+                <h1>Gestion des spécialités</h1>
+                
+                <button class="btn btn-primary mb-3" onclick="showAddSpecialtyForm()">
+                    ➕ Ajouter une spécialité
+                </button>
+                
+                <div id="specialtiesList" class="data-table-container">
+                    <p>Chargement...</p>
+                </div>
+                
+                <!-- Modal ajout spécialité -->
+                <div id="addSpecialtyModal" class="modal" style="display: none;">
+                    <div class="modal-content">
+                        <span class="close" onclick="closeModal('addSpecialtyModal')">&times;</span>
+                        <h2>Ajouter une spécialité</h2>
+                        <form id="addSpecialtyForm">
+                            <div class="form-group">
+                                <label>Nom *</label>
+                                <input type="text" name="name" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Description</label>
+                                <textarea name="description" rows="3"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label>Tarif consultation (MRU) *</label>
+                                <input type="number" name="consultationFee" required step="0.01">
+                            </div>
+                            <button type="submit" class="btn btn-primary">Ajouter</button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Section Patients -->
+            <section id="patients" class="content-section">
+                <h1>Liste des patients</h1>
+                <div id="patientsList" class="data-table-container">
+                    <p>Chargement...</p>
+                </div>
+            </section>
+            
+            <!-- Section Statistiques -->
+            <section id="statistics" class="content-section">
+                <h1>Statistiques et rapports</h1>
+                
+                <div class="section-card">
+                    <h3>Filtrer par période</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Date début</label>
+                            <input type="date" id="statsStartDate">
+                        </div>
+                        <div class="form-group">
+                            <label>Date fin</label>
+                            <input type="date" id="statsEndDate">
+                        </div>
+                        <div class="form-group">
+                            <button class="btn btn-primary" onclick="loadStatistics()" style="margin-top: 1.8rem;">
+                                Afficher
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="statisticsContent" class="section-card">
+                    <p class="text-muted">Sélectionnez une période</p>
+                </div>
+            </section>
+        </main>
+    </div>
+    
+    <style>
+        .modal {
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            width: 90%;
+        }
+        .close {
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+    </style>
+    
+    <script src="../js/app.js"></script>
+    <script>
+        checkAuth('ADMINISTRATOR');
+        
+        document.addEventListener('DOMContentLoaded', async () => {
+            await loadOverview();
+            await loadDoctors();
+            await loadSpecialties();
+            await loadPatients();
+            
+            // Définir dates par défaut (dernier mois)
+            const today = new Date();
+            const lastMonth = new Date();
+            lastMonth.setMonth(lastMonth.getMonth() - 1);
+            
+            document.getElementById('statsStartDate').value = lastMonth.toISOString().split('T')[0];
+            document.getElementById('statsEndDate').value = today.toISOString().split('T')[0];
+        });
+        
+        async function loadOverview() {
+            try {
+                const [doctors, patients, specialties, todayStats] = await Promise.all([
+                    fetchAPI('/admin/doctors'),
+                    fetchAPI('/admin/patients'),
+                    fetchAPI('/admin/specialties'),
+                    fetchAPI('/admin/statistics/today')
+                ]);
+                
+                document.getElementById('totalDoctors').textContent = doctors.length;
+                document.getElementById('totalPatients').textContent = patients.length;
+                document.getElementById('totalSpecialties').textContent = specialties.length;
+                document.getElementById('todayRevenue').textContent = 
+                    formatCurrency(todayStats.revenue || 0);
+            } catch (error) {
+                console.error('Erreur:', error);
+            }
+        }
+        
+        async function loadDoctors() {
+            try {
+                const doctors = await fetchAPI('/admin/doctors');
+                displayDoctors(doctors);
+                
+                // Charger spécialités pour le formulaire
+                const specialties = await fetchAPI('/admin/specialties');
+                const select = document.getElementById('doctorSpecialty');
+                select.innerHTML = '<option value="">Sélectionner</option>';
+                specialties.forEach(spec => {
+                    const option = document.createElement('option');
+                    option.value = spec.id;
+                    option.textContent = spec.name;
+                    select.appendChild(option);
+                });
+            } catch (error) {
+                console.error('Erreur:', error);
+            }
+        }
+        
+        function displayDoctors(doctors) {
+            const container = document.getElementById('doctorsList');
+            
+            if (doctors.length === 0) {
+                container.innerHTML = '<p class="text-muted">Aucun médecin</p>';
+                return;
+            }
+            
+            const html = `
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Nom</th>
+                            <th>Spécialité</th>
+                            <th>N° Ordre</th>
+                            <th>Email</th>
+                            <th>Téléphone</th>
+                            <th>Statut</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${doctors.map(doc => `
+                            <tr>
+                                <td>Dr. ${doc.fullName}</td>
+                                <td>${doc.specialtyId}</td>
+                                <td>${doc.professionalOrderNumber}</td>
+                                <td>${doc.email}</td>
+                                <td>${doc.phoneNumber}</td>
+                                <td>
+                                    <span class="badge ${doc.active ? 'badge-confirmed' : 'badge-cancelled'}">
+                                        ${doc.active ? 'Actif' : 'Inactif'}
+                                    </span>
+                                </td>
+                                <td>
+                                    <button class="btn btn-sm btn-secondary" 
+                                            onclick="resetDoctorPassword('${doc.id}')">
+                                        🔑 Reset MDP
+                                    </button>
+                                    <button class="btn btn-sm btn-danger" 
+                                            onclick="deleteDoctor('${doc.id}')">
+                                        🗑️ Supprimer
+                                    </button>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+            
+            container.innerHTML = html;
+        }
+        
+        async function loadSpecialties() {
+            try {
+                const specialties = await fetchAPI('/admin/specialties');
+                displaySpecialties(specialties);
+            } catch (error) {
+                console.error('Erreur:', error);
+            }
+        }
+        
+        function displaySpecialties(specialties) {
+            const container = document.getElementById('specialtiesList');
+            
+            if (specialties.length === 0) {
+                container.innerHTML = '<p class="text-muted">Aucune spécialité</p>';
+                return;
+            }
+            
+            const html = `
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Nom</th>
+                            <th>Description</th>
+                            <th>Tarif</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${specialties.map(spec => `
+                            <tr>
+                                <td><strong>${spec.name}</strong></td>
+                                <td>${spec.description || '-'}</td>
+                                <td>${formatCurrency(spec.consultationFee)}</td>
+                                <td>
+                                    <button class="btn btn-sm btn-danger" 
+                                            onclick="deleteSpecialty('${spec.id}')">
+                                        🗑️ Supprimer
+                                    </button>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+            
+            container.innerHTML = html;
+        }
+        
+        async function loadPatients() {
+            try {
+                const patients = await fetchAPI('/admin/patients');
+                displayPatients(patients);
+            } catch (error) {
+                console.error('Erreur:', error);
+            }
+        }
+        
+        function displayPatients(patients) {
+            const container = document.getElementById('patientsList');
+            
+            if (patients.length === 0) {
+                container.innerHTML = '<p class="text-muted">Aucun patient</p>';
+                return;
+            }
+            
+            const html = `
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Nom</th>
+                            <th>Date naissance</th>
+                            <th>Âge</th>
+                            <th>Sexe</th>
+                            <th>Email</th>
+                            <th>Téléphone</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${patients.map(p => `
+                            <tr>
+                                <td>${p.fullName}</td>
+                                <td>${formatDate(p.dateOfBirth)}</td>
+                                <td>${calculateAge(p.dateOfBirth)} ans</td>
+                                <td>${translateGender(p.gender)}</td>
+                                <td>${p.email}</td>
+                                <td>${p.phoneNumber}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+            
+            container.innerHTML = html;
+        }
+        
+        async function loadStatistics() {
+            const startDate = document.getElementById('statsStartDate').value;
+            const endDate = document.getElementById('statsEndDate').value;
+            
+            if (!startDate || !endDate) {
+                alert('Veuillez sélectionner les deux dates');
+                return;
+            }
+            
+            try {
+                const stats = await fetchAPI(
+                    `/admin/statistics/revenue?startDate=${startDate}T00:00:00&endDate=${endDate}T23:59:59`
+                );
+                
+                displayStatistics(stats);
+            } catch (error) {
+                console.error('Erreur:', error);
+                alert('Erreur lors du chargement des statistiques');
+            }
+        }
+        
+        function displayStatistics(stats) {
+            const container = document.getElementById('statisticsContent');
+            
+            let revenueByDoctorHTML = '<ul>';
+            for (const [doctorId, revenue] of Object.entries(stats.revenueByDoctor || {})) {
+                revenueByDoctorHTML += `<li>Dr. ${doctorId}: ${formatCurrency(revenue)}</li>`;
+            }
+            revenueByDoctorHTML += '</ul>';
+            
+            let revenueBySpecialtyHTML = '<ul>';
+            for (const [specId, revenue] of Object.entries(stats.revenueBySpecialty || {})) {
+                revenueBySpecialtyHTML += `<li>Spécialité ${specId}: ${formatCurrency(revenue)}</li>`;
+            }
+            revenueBySpecialtyHTML += '</ul>';
+            
+            container.innerHTML = `
+                <h3>Revenus totaux: ${formatCurrency(stats.totalRevenue || 0)}</h3>
+                <hr>
+                <h4>Par médecin:</h4>
+                ${revenueByDoctorHTML}
+                <hr>
+                <h4>Par spécialité:</h4>
+                ${revenueBySpecialtyHTML}
+            `;
+        }
+        
+        function showAddDoctorForm() {
+            document.getElementById('addDoctorModal').style.display = 'flex';
+        }
+        
+        function showAddSpecialtyForm() {
+            document.getElementById('addSpecialtyModal').style.display = 'flex';
+        }
+        
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+        
+        // Soumettre médecin
+        document.getElementById('addDoctorForm')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData);
+            
+            try {
+                await fetchAPI('/admin/doctors', 'POST', data);
+                alert('Médecin ajouté !');
+                closeModal('addDoctorModal');
+                e.target.reset();
+                await loadDoctors();
+                await loadOverview();
+            } catch (error) {
+                alert('Erreur: ' + error.message);
+            }
+        });
+        
+        // Soumettre spécialité
+        document.getElementById('addSpecialtyForm')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData);
+            
+            try {
+                await fetchAPI('/admin/specialties', 'POST', data);
+                alert('Spécialité ajoutée !');
+                closeModal('addSpecialtyModal');
+                e.target.reset();
+                await loadSpecialties();
+                await loadOverview();
+            } catch (error) {
+                alert('Erreur: ' + error.message);
+            }
+        });
+        
+        async function resetDoctorPassword(doctorId) {
+            if (!confirm('Réinitialiser le mot de passe de ce médecin ?')) return;
+            
+            try {
+                const result = await fetchAPI(`/admin/doctors/${doctorId}/reset-password`, 'POST');
+                alert(`Nouveau mot de passe: ${result.newPassword}\n\nNotez-le bien !`);
+            } catch (error) {
+                alert('Erreur: ' + error.message);
+            }
+        }
+        
+        async function deleteDoctor(doctorId) {
+            if (!confirm('Supprimer ce médecin ? (il sera désactivé)')) return;
+            
+            try {
+                await fetchAPI(`/admin/doctors/${doctorId}`, 'DELETE');
+                alert('Médecin désactivé');
+                await loadDoctors();
+                await loadOverview();
+            } catch (error) {
+                alert('Erreur: ' + error.message);
+            }
+        }
+        
+        async function deleteSpecialty(specialtyId) {
+            if (!confirm('Supprimer cette spécialité ?')) return;
+            
+            try {
+                await fetchAPI(`/admin/specialties/${specialtyId}`, 'DELETE');
+                alert('Spécialité supprimée');
+                await loadSpecialties();
+                await loadOverview();
+            } catch (error) {
+                alert('Erreur: ' + error.message);
+            }
+        }
+    </script>
+</body>
+</html>

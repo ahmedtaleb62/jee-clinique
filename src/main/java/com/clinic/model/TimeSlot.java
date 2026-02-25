@@ -1,13 +1,16 @@
- 
 package com.clinic.model;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import java.io.Serializable;
 import java.time.LocalTime;
 
 public class TimeSlot implements Serializable {
     private static final long serialVersionUID = 1L;
     
+    @JsonFormat(pattern = "HH:mm:ss")
     private LocalTime startTime;
+    
+    @JsonFormat(pattern = "HH:mm:ss")
     private LocalTime endTime;
     
     public TimeSlot() {

@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Espace Médecin</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body class="dashboard-page">
+    <nav class="navbar">
+        <div class="navbar-brand">
+            <span class="logo">🏥</span>
+            <span>Clinique Médicale - Espace Médecin</span>
+        </div>
+        <div class="navbar-user">
+            <span id="userName">Dr. Chargement...</span>
+            <button class="btn btn-sm btn-secondary" onclick="logout()">Déconnexion</button>
+        </div>
+    </nav>
+    
+    <div class="dashboard-container">
+        <aside class="sidebar">
+            <ul class="sidebar-menu">
+                <li class="active" onclick="showSection('overview')">
+                    📊 Vue d'ensemble
+                </li>
+                <li onclick="showSection('schedule')">
+                    📅 Mon planning
+                </li>
+                <li onclick="showSection('patients')">
+                    👥 Mes patients
+                </li>
+                <li onclick="showSection('consultations')">
+                    🩺 Consultations
+                </li>
+                <li onclick="showSection('profile')">
+                    👤 Mon profil
+                </li>
+            </ul>
+        </aside>
+        
+        <main class="content">
+            <!-- Section Vue d'ensemble -->
+            <section id="overview" class="content-section active">
+                <h1>Bienvenue, Dr. <span id="welcomeName">Médecin</span></h1>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">📅</div>
+                        <div class="stat-info">
+                            <h3 id="todayAppointments">0</h3>
+                            <p>Rendez-vous aujourd'hui</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">👥</div>
+                        <div class="stat-info">
+                            <h3 id="totalPatients">0</h3>
+                            <p>Patients suivis</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">✅</div>
+                        <div class="stat-info">
+                            <h3 id="completedToday">0</h3>
+                            <p>Consultations terminées</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="section-card">
+                    <h2>Rendez-vous du jour</h2>
+                    <div id="todaySchedule">
+                        <p class="text-muted">Chargement...</p>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Section Planning -->
+            <section id="schedule" class="content-section">
+                <h1>Mon planning</h1>
+                
+                <div class="section-card">
+                    <div class="form-group">
+                        <label for="scheduleDate">Sélectionner une date</label>
+                        <input type="date" id="scheduleDate" class="form-control" 
+                               onchange="loadScheduleForDate(this.value)">
+                    </div>
+                </div>
+                
+                <div id="scheduleList" class="data-table-container">
+                    <p>Sélectionnez une date</p>
+                </div>
+            </section>
+            
+            <!-- Section Patients -->
+            <section id="patients" class="content-section">
+                <h1>Mes patients</h1>
+                
+                <div class="section-card">
+                    <input type="text" id="patientSearch" placeholder="Rechercher un patient..." 
+                           class="form-control" oninput="searchPatients(this.value)">
+                </div>
+                
+                <div id="patientsList" class="data-table-container">
+                    <p>Utilisez la recherche pour trouver un patient</p>
+                </div>
+            </section>
+            
+            <!-- Section Consultations -->
+            <section id="consultations" class="content-section">
+                <h1>Nouvelle consultation</h1>
+                
+                <div class="section-card">
+                    <form id="consultationForm">
+                        <div class="form-group">
+                            <label for="consultAppointment">Rendez-vous</label>
+                            <select id="consultAppointment" required>
+                                <option value="">Sélectionner un rendez-vous</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Signes vitaux</label>
+                            <div class="form-row">
+                                <input type="number" step="0.1" placeholder="Température (°C)" 
+                                       id="temperature">
+                                <input type="number" placeholder="Tension systolique" 
+                                       id="bloodPressureSys">
+                                <input type="number" placeholder="Tension diastolique" 
+                                       id="bloodPressureDia">
+                            </div>
+                            <div class="form-row mt-2">
+                                <input type="number" placeholder="Fréquence cardiaque" 
+                                       id="heartRate">
+                                <input type="number" step="0.1" placeholder="Poids (kg)" 
+                                       id="weight">
+                                <input type="number" step="0.1" placeholder="Taille (cm)" 
+                                       id="height">
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="symptoms">Symptômes *</label>
+                            <textarea id="symptoms" rows="3" required></textarea>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="diagnosis">Diagnostic *</label>
+                            <textarea id="diagnosis" rows="3" required></textarea>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="treatment">Traitement prescrit *</label>
+                            <textarea id="treatment" rows="3" required></textarea>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="requestedExams">Examens demandés</label>
+                            <textarea id="requestedExams" rows="2"></textarea>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="observations">Observations médicales</label>
+                            <textarea id="observations" rows="3"></textarea>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="nextAppointment">Prochain RDV recommandé</label>
+                            <input type="text" id="nextAppointment" 
+                                   placeholder="Ex: Dans 2 semaines">
+                        </div>
+                        
+                        <h3 class="mt-3 mb-2">Prescription</h3>
+                        <div id="medicationsList"></div>
+                        
+                        <button type="button" class="btn btn-secondary mb-3" 
+                                onclick="addMedication()">
+                            ➕ Ajouter un médicament
+                        </button>
+                        
+                        <div class="form-group">
+                            <label for="specialInstructions">Instructions spéciales</label>
+                            <textarea id="specialInstructions" rows="2"></textarea>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary">
+                            Enregistrer la consultation
+                        </button>
+                    </form>
+                </div>
+            </section>
+            
+            <!-- Section Profil -->
+            <section id="profile" class="content-section">
+                <h1>Mon profil</h1>
+                <div id="profileInfo" class="section-card">
+                    <p>Chargement...</p>
+                </div>
+            </section>
+        </main>
+    </div>
+    
+    <script src="../js/app.js"></script>
+    <script>
+        checkAuth('DOCTOR');
+        
+        let doctorData = null;
+        let medicationCounter = 0;
+        
+        document.addEventListener('DOMContentLoaded', async () => {
+            await loadDoctorData();
+            await loadTodaySchedule();
+            loadTodayAppointments();
+            
+            // Définir la date d'aujourd'hui
+            document.getElementById('scheduleDate').value = getTodayISO();
+        });
+        
+        async function loadDoctorData() {
+            try {
+                const userId = localStorage.getItem('userId');
+                const response = await fetchAPI(`/admin/doctors`);
+                doctorData = response.find(d => d.id === userId);
+                
+                if (doctorData) {
+                    document.getElementById('userName').textContent = 'Dr. ' + doctorData.fullName;
+                    document.getElementById('welcomeName').textContent = doctorData.firstName;
+                    displayProfile(doctorData);
+                }
+            } catch (error) {
+                console.error('Erreur:', error);
+            }
+        }
+        
+        async function loadTodaySchedule() {
+            try {
+                const userId = localStorage.getItem('userId');
+                const today = getTodayISO();
+                const appointments = await fetchAPI(`/doctor/appointments?date=${today}`);
+                
+                document.getElementById('todayAppointments').textContent = appointments.length;
+                
+                const completed = appointments.filter(a => a.status === 'COMPLETED').length;
+                document.getElementById('completedToday').textContent = completed;
+                
+                displayTodaySchedule(appointments);
+            } catch (error) {
+                console.error('Erreur:', error);
+            }
+        }
+        
+        async function loadScheduleForDate(date) {
+            try {
+                const appointments = await fetchAPI(`/doctor/appointments?date=${date}`);
+                displaySchedule(appointments);
+            } catch (error) {
+                console.error('Erreur:', error);
+            }
+        }
+        
+        async function loadTodayAppointments() {
+            try {
+                const userId = localStorage.getItem('userId');
+                const today = getTodayISO();
+                const appointments = await fetchAPI(`/doctor/appointments?date=${today}`);
+                
+                const select = document.getElementById('consultAppointment');
+                select.innerHTML = '<option value="">Sélectionner un rendez-vous</option>';
+                
+                appointments.forEach(apt => {
+                    if (apt.status !== 'COMPLETED' && apt.status !== 'CANCELLED') {
+                        const option = document.createElement('option');
+                        option.value = apt.id;
+                        option.dataset.patientId = apt.patientId;
+                        option.textContent = `${formatTime(apt.appointmentDateTime)} - Patient ID: ${apt.patientId}`;
+                        select.appendChild(option);
+                    }
+                });
+            } catch (error) {
+                console.error('Erreur:', error);
+            }
+        }
+        
+        function displayTodaySchedule(appointments) {
+            const container = document.getElementById('todaySchedule');
+            
+            if (appointments.length === 0) {
+                container.innerHTML = '<p class="text-muted">Aucun rendez-vous aujourd\'hui</p>';
+                return;
+            }
+            
+            const html = appointments.map(apt => {
+                const time = new Date(apt.appointmentDateTime);
+                return `
+                    <div class="appointment-card">
+                        <div class="appointment-date">
+                            <div class="date-day">${time.getHours()}</div>
+                            <div class="date-month">${String(time.getMinutes()).padStart(2, '0')}</div>
+                        </div>
+                        <div class="appointment-details">
+                            <h3>Patient ID: ${apt.patientId}</h3>
+                            <p><strong>Type:</strong> ${translateAppointmentType(apt.type)}</p>
+                            <p><strong>Motif:</strong> ${apt.reason}</p>
+                            <p><strong>Statut:</strong> <span class="badge badge-${apt.status.toLowerCase()}">${translateAppointmentStatus(apt.status)}</span></p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            container.innerHTML = html;
+        }
+        
+        function displaySchedule(appointments) {
+            const container = document.getElementById('scheduleList');
+            
+            if (appointments.length === 0) {
+                container.innerHTML = '<p class="text-muted">Aucun rendez-vous ce jour</p>';
+                return;
+            }
+            
+            const html = `
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Heure</th>
+                            <th>Patient</th>
+                            <th>Type</th>
+                            <th>Motif</th>
+                            <th>Statut</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${appointments.map(apt => `
+                            <tr>
+                                <td>${formatTime(apt.appointmentDateTime)}</td>
+                                <td>Patient ID: ${apt.patientId}</td>
+                                <td>${translateAppointmentType(apt.type)}</td>
+                                <td>${apt.reason}</td>
+                                <td><span class="badge badge-${apt.status.toLowerCase()}">${translateAppointmentStatus(apt.status)}</span></td>
+                                <td>
+                                    ${apt.status === 'SCHEDULED' || apt.status === 'CONFIRMED' ? 
+                                        `<button class="btn btn-sm btn-primary" onclick="viewPatient('${apt.patientId}')">Voir patient</button>` 
+                                        : '-'}
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+            
+            container.innerHTML = html;
+        }
+        
+        async function viewPatient(patientId) {
+            try {
+                const patient = await fetchAPI(`/doctor/patients/${patientId}`);
+                alert(`Patient: ${patient.fullName}\nÂge: ${calculateAge(patient.dateOfBirth)} ans\nAllergies: ${patient.knownAllergies.join(', ') || 'Aucune'}`);
+            } catch (error) {
+                alert('Erreur: ' + error.message);
+            }
+        }
+        
+        function addMedication() {
+            medicationCounter++;
+            const container = document.getElementById('medicationsList');
+            
+            const medDiv = document.createElement('div');
+            medDiv.className = 'section-card mb-2';
+            medDiv.innerHTML = `
+                <h4>Médicament ${medicationCounter}</h4>
+                <div class="form-row">
+                    <div class="form-group">
+                        <input type="text" placeholder="Nom du médicament" 
+                               class="med-name" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="text" placeholder="Dosage (ex: 500mg)" 
+                               class="med-dosage" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <input type="text" placeholder="Fréquence (ex: 3x/jour)" 
+                               class="med-frequency" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="number" placeholder="Durée (jours)" 
+                               class="med-duration" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <input type="text" placeholder="Instructions particulières" 
+                           class="med-instructions">
+                </div>
+                <button type="button" class="btn btn-sm btn-danger" 
+                        onclick="this.closest('.section-card').remove()">
+                    Retirer
+                </button>
+            `;
+            
+            container.appendChild(medDiv);
+        }
+        
+        document.getElementById('consultationForm')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const appointmentSelect = document.getElementById('consultAppointment');
+            const selectedOption = appointmentSelect.options[appointmentSelect.selectedIndex];
+            
+            // Créer la consultation
+            const consultationData = {
+                appointmentId: appointmentSelect.value,
+                patientId: selectedOption.dataset.patientId,
+                symptoms: document.getElementById('symptoms').value,
+                diagnosis: document.getElementById('diagnosis').value,
+                treatment: document.getElementById('treatment').value
+            };
+            
+            try {
+                const consultation = await fetchAPI('/doctor/consultations', 'POST', consultationData);
+                
+                // Mettre à jour les signes vitaux si nécessaire
+                const vitalData = {
+                    vitalSigns_temperature: parseFloat(document.getElementById('temperature').value) || 0,
+                    vitalSigns_bloodPressureSystolic: parseInt(document.getElementById('bloodPressureSys').value) || 0,
+                    vitalSigns_bloodPressureDiastolic: parseInt(document.getElementById('bloodPressureDia').value) || 0,
+                    vitalSigns_heartRate: parseInt(document.getElementById('heartRate').value) || 0,
+                    vitalSigns_weight: parseFloat(document.getElementById('weight').value) || 0,
+                    vitalSigns_height: parseFloat(document.getElementById('height').value) || 0,
+                    requestedExams: document.getElementById('requestedExams').value,
+                    medicalObservations: document.getElementById('observations').value,
+                    nextAppointmentRecommendation: document.getElementById('nextAppointment').value
+                };
+                
+                await fetchAPI(`/doctor/consultations/${consultation.id}`, 'PUT', vitalData);
+                
+                // Créer la prescription si des médicaments sont ajoutés
+                const medications = [];
+                document.querySelectorAll('#medicationsList .section-card').forEach(medCard => {
+                    medications.push({
+                        name: medCard.querySelector('.med-name').value,
+                        dosage: medCard.querySelector('.med-dosage').value,
+                        frequency: medCard.querySelector('.med-frequency').value,
+                        durationDays: parseInt(medCard.querySelector('.med-duration').value),
+                        instructions: medCard.querySelector('.med-instructions').value
+                    });
+                });
+                
+                if (medications.length > 0) {
+                    const prescriptionData = {
+                        consultationId: consultation.id,
+                        patientId: selectedOption.dataset.patientId,
+                        medications: medications,
+                        specialInstructions: document.getElementById('specialInstructions').value
+                    };
+                    
+                    await fetchAPI('/doctor/prescriptions', 'POST', prescriptionData);
+                }
+                
+                // Marquer le rendez-vous comme terminé
+                await fetchAPI(`/doctor/appointments/${appointmentSelect.value}/complete`, 'POST');
+                
+                alert('Consultation enregistrée avec succès !');
+                e.target.reset();
+                document.getElementById('medicationsList').innerHTML = '';
+                medicationCounter = 0;
+                await loadTodaySchedule();
+                await loadTodayAppointments();
+                
+            } catch (error) {
+                alert('Erreur: ' + error.message);
+            }
+        });
+        
+        function displayProfile(doctor) {
+            const container = document.getElementById('profileInfo');
+            
+            container.innerHTML = `
+                <div class="profile-grid">
+                    <div class="profile-item">
+                        <strong>Nom complet:</strong>
+                        <span>Dr. ${doctor.fullName}</span>
+                    </div>
+                    <div class="profile-item">
+                        <strong>Spécialité:</strong>
+                        <span>ID: ${doctor.specialtyId}</span>
+                    </div>
+                    <div class="profile-item">
+                        <strong>N° Ordre:</strong>
+                        <span>${doctor.professionalOrderNumber}</span>
+                    </div>
+                    <div class="profile-item">
+                        <strong>Email:</strong>
+                        <span>${doctor.email}</span>
+                    </div>
+                    <div class="profile-item">
+                        <strong>Téléphone:</strong>
+                        <span>${doctor.phoneNumber}</span>
+                    </div>
+                    <div class="profile-item">
+                        <strong>Username:</strong>
+                        <span>${doctor.username}</span>
+                    </div>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>

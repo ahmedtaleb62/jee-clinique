@@ -6,6 +6,7 @@ import com.clinic.service.AuthService;
 import jakarta.servlet.*;
 import jakarta.servlet.annotation.WebFilter;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequestWrapper;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
@@ -97,11 +98,38 @@ public class AuthenticationFilter implements Filter {
             return;
         }
 
-        // ✅ الأفضل: attributes بدل "headers وهمية"
-        httpRequest.setAttribute("userId", user.getId());
-        httpRequest.setAttribute("userRole", user.getRole().name());
+        // إضافة userId و userRole كـ headers عبر HttpServletRequestWrapper
+        // حتى يمكن قراءتهما بـ @HeaderParam("userId") في REST resources
+        final String userId = user.getId();
+        final String userRole = user.getRole().name();
 
-        chain.doFilter(request, response);
+        HttpServletRequestWrapper wrappedRequest = new HttpServletRequestWrapper(httpRequest) {
+            @Override
+            public String getHeader(String name) {
+                if ("userId".equalsIgnoreCase(name)) return userId;
+                if ("userRole".equalsIgnoreCase(name)) return userRole;
+                return super.getHeader(name);
+            }
+
+            @Override
+            public Enumeration<String> getHeaders(String name) {
+                if ("userId".equalsIgnoreCase(name))
+                    return Collections.enumeration(Collections.singletonList(userId));
+                if ("userRole".equalsIgnoreCase(name))
+                    return Collections.enumeration(Collections.singletonList(userRole));
+                return super.getHeaders(name);
+            }
+
+            @Override
+            public Enumeration<String> getHeaderNames() {
+                List<String> names = Collections.list(super.getHeaderNames());
+                names.add("userId");
+                names.add("userRole");
+                return Collections.enumeration(names);
+            }
+        };
+
+        chain.doFilter(wrappedRequest, response);
     }
 
     private boolean isPublicEndpoint(String path) {

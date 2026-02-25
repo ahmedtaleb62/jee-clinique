@@ -1,7 +1,6 @@
 package com.clinic.model;
 
 import java.io.Serializable;
-import java.time.LocalTime;
 import java.util.UUID;
 
 // Specialty.java

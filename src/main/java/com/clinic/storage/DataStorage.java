@@ -300,6 +300,10 @@ public class DataStorage {
         return consultations.get(id);
     }
 
+    public Collection<Consultation> getAllConsultations() {
+        return new ArrayList<>(consultations.values());
+    }
+
     public List<Consultation> getConsultationsByPatient(String patientId) {
         Set<String> ids = consultationsByPatient.get(patientId);
         if (ids == null) return new ArrayList<>();
@@ -324,6 +328,10 @@ public class DataStorage {
 
     public Prescription getPrescriptionById(String id) {
         return prescriptions.get(id);
+    }
+
+    public Collection<Prescription> getAllPrescriptions() {
+        return new ArrayList<>(prescriptions.values());
     }
 
     public List<Prescription> getPrescriptionsByPatient(String patientId) {
